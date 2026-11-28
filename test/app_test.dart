@@ -19,11 +19,13 @@ void main() {
     expect(find.textContaining('Maria Silva'), findsWidgets);
     expect(find.text('Ações rápidas'), findsOneWidget);
 
-    // Conteúdo das demais telas (IndexedStack mantém todas construídas).
-    expect(find.text('Minhas Consultas'), findsOneWidget);
-    expect(find.text('Dr. Rafael Mendes'), findsWidgets);
-    expect(find.text('Encontrar clínica'), findsOneWidget);
-    expect(find.text('Clínica São Lucas'), findsWidgets);
+    // Conteúdo das demais telas (IndexedStack mantém todas construídas,
+    // mas as abas que não estão abertas ficam fora da tela, por isso o
+    // skipOffstage: false).
+    expect(find.text('Minhas Consultas', skipOffstage: false), findsOneWidget);
+    expect(find.text('Dr. Rafael Mendes', skipOffstage: false), findsWidgets);
+    expect(find.text('Encontrar clínica', skipOffstage: false), findsOneWidget);
+    expect(find.text('Clínica São Lucas', skipOffstage: false), findsWidgets);
 
     // Navegação inferior alterna as abas sem erros.
     await tester.tap(find.text('Consultas'));

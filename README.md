@@ -58,6 +58,19 @@ A página mostra um QR Code (gerado localmente por
 `tool/generate_qr_svg.dart`, sem serviço externo) que já aponta direto
 para o download do `.apk`.
 
+## 🌐 Ver no navegador
+
+Também dá para abrir o app direto no navegador, sem instalar nada:
+
+**https://devrhayaneads-maker.github.io/MedConnect/**
+
+Essa versão web fica na pasta `docs/` e é publicada no GitHub Pages pelo
+workflow `.github/workflows/pages.yml` a cada push na `main`. Para gerar de novo:
+
+```bash
+flutter build web --release --base-href /MedConnect/ -o docs
+```
+
 ## 🏗️ Arquitetura
 
 ```
