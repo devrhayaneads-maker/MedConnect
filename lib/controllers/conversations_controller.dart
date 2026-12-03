@@ -38,7 +38,7 @@ enum ConversationFilter {
 /// busca, leitura e envio — mesma API pública de antes da migração.
 class ConversationsController extends ChangeNotifier {
   ConversationsController(this._repository) {
-    _repository.seedDemoDataIfEmpty().then((_) => _listen());
+    _listen();
   }
 
   final ConversationsRepository _repository;
@@ -47,6 +47,8 @@ class ConversationsController extends ChangeNotifier {
   final Map<String, StreamSubscription<QuerySnapshot<Map<String, Object?>>>>
       _messageSubs = <String, StreamSubscription<QuerySnapshot<Map<String, Object?>>>>{};
   StreamSubscription<QuerySnapshot<Map<String, Object?>>>? _conversationsSub;
+
+  bool _seedRequested = false;
 
   ConversationFilter _filter = ConversationFilter.all;
   String _query = '';
@@ -83,67 +85,104 @@ class ConversationsController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void _listen() {
-    _conversationsSub = _repository.watchConversationDocs().listen((snapshot) {
-      final Set<String> currentIds =
-          snapshot.docs.map((doc) => doc.id).toSet();
-
-      // Conversas removidas: cancela a assinatura de mensagens correspondente.
-      for (final String id in _messageSubs.keys.toList()) {
-        if (!currentIds.contains(id)) {
-          _messageSubs.remove(id)?.cancel();
-          _conversationsById.remove(id);
-        }
-      }
-
-      for (final QueryDocumentSnapshot<Map<String, Object?>> doc
-          in snapshot.docs) {
-        final Map<String, Object?> data = doc.data();
-        final Conversation? existing = _conversationsById[doc.id];
-        _conversationsById[doc.id] = Conversation(
-          id: doc.id,
-          clinicName: data['clinicName'] as String? ?? '',
-          lastMessageAt:
-              (data['lastMessageAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
-          unreadCount: data['unreadCount'] as int? ?? 0,
-          messages: existing?.messages ?? const <ChatMessage>[],
+  /// Cria as conversas de demonstração quando o servidor confirma que a
+  /// paciente ainda não tem nenhuma. Lista vazia vinda do aparelho (sem
+  /// internet) não quer dizer paciente nova.
+  void _seedIfNew(QuerySnapshot<Map<String, Object?>> snapshot) {
+    if (_seedRequested ||
+        snapshot.docs.isNotEmpty ||
+        snapshot.metadata.isFromCache) {
+      return;
+    }
+    _seedRequested = true;
+    _repository.seedDemoData().catchError(
+          (Object error) => debugPrint(
+            'Falha ao criar as conversas de demonstração: $error',
+          ),
         );
-
-        _messageSubs.putIfAbsent(doc.id, () {
-          // Evita notificar sobre mensagens antigas no primeiro snapshot
-          // (carga inicial da conversa, incluindo o seed de demonstração).
-          bool isFirstSnapshot = true;
-          return _repository.watchMessages(doc.id).listen((messageSnapshot) {
-            final List<ChatMessage> messages = messageSnapshot.docs
-                .map(ChatMessage.fromFirestore)
-                .toList();
-            final Conversation? current = _conversationsById[doc.id];
-            if (current == null) return;
-
-            if (!isFirstSnapshot) {
-              final Set<String> previousIds =
-                  current.messages.map((m) => m.id).toSet();
-              for (final ChatMessage message in messages) {
-                if (!message.sentByUser && !previousIds.contains(message.id)) {
-                  NotificationService.showClinicMessage(
-                    conversationId: doc.id,
-                    clinicName: current.clinicName,
-                    body: message.text,
-                  );
-                }
-              }
-            }
-            isFirstSnapshot = false;
-
-            _conversationsById[doc.id] = current.copyWith(messages: messages);
-            notifyListeners();
-          });
-        });
-      }
-
-      notifyListeners();
-    });
   }
+
+  void _listen() {
+    _conversationsSub = _repository.watchConversationDocs().listen(
+      (snapshot) {
+        _seedIfNew(snapshot);
+
+        final Set<String> currentIds =
+            snapshot.docs.map((doc) => doc.id).toSet();
+
+        // Conversas removidas: cancela a assinatura de mensagens correspondente.
+        for (final String id in _messageSubs.keys.toList()) {
+          if (!currentIds.contains(id)) {
+            _messageSubs.remove(id)?.cancel();
+            _conversationsById.remove(id);
+          }
+        }
+
+        for (final QueryDocumentSnapshot<Map<String, Object?>> doc
+            in snapshot.docs) {
+          final Map<String, Object?> data = doc.data();
+          final Conversation? existing = _conversationsById[doc.id];
+          _conversationsById[doc.id] = Conversation(
+            id: doc.id,
+            clinicName: data['clinicName'] as String? ?? '',
+            lastMessageAt:
+                (data['lastMessageAt'] as Timestamp?)?.toDate() ??
+                    DateTime.now(),
+            unreadCount: data['unreadCount'] as int? ?? 0,
+            messages: existing?.messages ?? const <ChatMessage>[],
+          );
+
+          _messageSubs.putIfAbsent(doc.id, () => _listenToMessages(doc.id));
+        }
+
+        notifyListeners();
+      },
+      onError: _logReadError,
+    );
+  }
+
+  StreamSubscription<QuerySnapshot<Map<String, Object?>>> _listenToMessages(
+    String conversationId,
+  ) {
+    // Evita notificar sobre mensagens antigas no primeiro snapshot
+    // (carga inicial da conversa).
+    bool isFirstSnapshot = true;
+    return _repository.watchMessages(conversationId).listen(
+      (messageSnapshot) {
+        final List<ChatMessage> messages =
+            messageSnapshot.docs.map(ChatMessage.fromFirestore).toList();
+        final Conversation? current = _conversationsById[conversationId];
+        if (current == null) return;
+
+        if (!isFirstSnapshot) {
+          final Set<String> previousIds =
+              current.messages.map((m) => m.id).toSet();
+          for (final ChatMessage message in messages) {
+            final bool isDemo =
+                message.id.startsWith(ConversationsRepository.seedPrefix);
+            if (!message.sentByUser &&
+                !isDemo &&
+                !previousIds.contains(message.id)) {
+              NotificationService.showClinicMessage(
+                conversationId: conversationId,
+                clinicName: current.clinicName,
+                body: message.text,
+              );
+            }
+          }
+        }
+        isFirstSnapshot = false;
+
+        _conversationsById[conversationId] =
+            current.copyWith(messages: messages);
+        notifyListeners();
+      },
+      onError: _logReadError,
+    );
+  }
+
+  void _logReadError(Object error) =>
+      debugPrint('Falha ao ler as conversas do Firestore: $error');
 
   /// Marca a conversa como lida (ao abrir o chat).
   void markAsRead(String id) {

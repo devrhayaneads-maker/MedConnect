@@ -34,7 +34,7 @@
 <body>
   <div class="card">
     <h1>MedConnect</h1>
-    <p class="subtitle">Política de Privacidade — última atualização: julho de 2026</p>
+    <p class="subtitle">Política de Privacidade — última atualização: dezembro de 2026</p>
 
     <p>O MedConnect é um aplicativo acadêmico de agendamento de consultas
     médicas (projeto do curso de Análise e Desenvolvimento de Sistemas,
@@ -44,19 +44,23 @@
     <ul>
       <li><strong>Identificação anônima:</strong> ao abrir o app, é criada
       uma identificação anônima (via Firebase Authentication) só para
-      guardar suas consultas e conversas de demonstração. Não pedimos
-      e-mail nem senha para isso.</li>
+      guardar suas conversas de demonstração e ler a lista de clínicas.
+      Não pedimos e-mail nem senha para isso.</li>
       <li><strong>Nome e e-mail do perfil:</strong> o nome e e-mail
       mostrados na tela Perfil ficam salvos apenas no seu próprio
       aparelho (não são enviados a nenhum servidor).</li>
-      <li><strong>Consultas e mensagens:</strong> os dados de consultas e
-      conversas do app (a maioria são dados de demonstração) ficam
-      salvos no Firebase (Google), associados só à identificação
-      anônima do seu aparelho.</li>
+      <li><strong>Consultas:</strong> ficam só na memória do app, a
+      partir de dados de exemplo, e voltam ao início quando ele é
+      fechado (não são enviadas a nenhum servidor).</li>
+      <li><strong>Mensagens:</strong> as conversas do app (a maioria são
+      dados de demonstração) ficam salvas no Firebase (Google),
+      associadas só à identificação anônima do seu aparelho.</li>
       <li><strong>Câmera, galeria e microfone:</strong> usados apenas
       quando você escolhe enviar uma foto ou áudio numa conversa, ou
-      trocar a foto do perfil. Esses arquivos ficam guardados no
-      próprio aparelho.</li>
+      trocar a foto do perfil. As fotos e os áudios das conversas ficam
+      guardados no próprio aparelho (o Firebase só guarda o nome, o
+      tipo, o tamanho, a duração e o caminho do arquivo). A foto do
+      perfil vale até fechar o app.</li>
       <li><strong>Notificações:</strong> usadas para avisar sobre novas
       mensagens dentro do próprio app.</li>
     </ul>
@@ -67,8 +71,12 @@
     usada como banco de dados do app.</p>
 
     <h2>Exclusão de dados</h2>
-    <p>Para apagar os dados de demonstração associados ao seu aparelho,
-    basta desinstalar o aplicativo.</p>
+    <p>Desinstalar o aplicativo apaga o que está no seu aparelho: nome,
+    e-mail, fotos, áudios e a identificação anônima (na versão web,
+    limpar os dados do site no navegador tem o mesmo efeito). As
+    conversas que estão no Firebase não são apagadas junto. Para pedir
+    que elas sejam apagadas, escreva para o e-mail abaixo dizendo o dia
+    e a hora em que usou o app.</p>
 
     <h2>Contato</h2>
     <p>Dúvidas sobre este app ou esta política podem ser enviadas para

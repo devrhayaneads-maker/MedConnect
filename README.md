@@ -75,6 +75,8 @@ para rodar esse comando no navegador, em https://shell.cloud.google.com.
 
 - As **consultas** ficam na memória do app, a partir dos dados de exemplo de
   `lib/data/mock_data.dart`: ao fechar e abrir, elas voltam ao início.
+- A **primeira abertura** precisa de internet, para criar a identificação
+  anônima. Sem ela, o app mostra uma tela para tentar de novo.
 - `firebase_messaging`, `qr_flutter` e `permission_handler` estão no
   `pubspec.yaml`, mas não são importados em `lib/` nem em `tool/`. Antes de
   remover, é preciso testar num Android: o manifesto desses pacotes pode dar
@@ -120,7 +122,7 @@ lib/
 ├── services/                  # AuthService, NotificationService, AttachmentStorage, UpdateService
 ├── repositories/              # Acesso ao Firestore (ConversationsRepository, ClinicsRepository)
 ├── controllers/               # Estado reativo (ChangeNotifier) + AppScope
-├── screens/                   # Uma pasta por tela (home, consultas, mensagens, clínicas, perfil)
+├── screens/                   # Uma pasta por tela (home, consultas, mensagens, clínicas, perfil, abertura sem internet)
 └── widgets/                   # Componentes reutilizáveis (cards, badges, banner de desfazer...)
 ```
 
@@ -176,7 +178,8 @@ flutter run
 ```
 
 Para rodar os testes (o app abre, navega entre as abas e constrói sem erro,
-a lista de clínicas e a regra que só deixa ler essa coleção):
+a lista de clínicas, as conversas sem internet e a regra que só deixa ler as
+clínicas):
 
 ```bash
 flutter test

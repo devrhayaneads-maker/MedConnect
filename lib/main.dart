@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 
 import 'app.dart';
 import 'firebase_options.dart';
+import 'screens/start/no_connection_app.dart';
 import 'services/auth_service.dart';
 import 'services/notification_service.dart';
 
@@ -30,8 +31,23 @@ Future<void> main() async {
   );
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  final String uid = await AuthService.ensureSignedIn();
-  await NotificationService.init(_navigatorKey);
+  await _start();
+}
 
+/// Entra com a identificação anônima e abre o app. Na primeira abertura
+/// isso precisa de internet: se não der, mostra uma tela para tentar de
+/// novo, em vez de ficar parado na abertura.
+Future<void> _start() async {
+  final String uid;
+  try {
+    uid = await AuthService.ensureSignedIn()
+        .timeout(const Duration(seconds: 15));
+  } catch (error) {
+    debugPrint('Falha no login anônimo: $error');
+    runApp(const NoConnectionApp(onRetry: _start));
+    return;
+  }
+
+  await NotificationService.init(_navigatorKey);
   runApp(MedConnectApp(navigatorKey: _navigatorKey, uid: uid));
 }
