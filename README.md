@@ -75,8 +75,6 @@ para rodar esse comando no navegador, em https://shell.cloud.google.com.
 
 - As **consultas** ficam na memória do app, a partir dos dados de exemplo de
   `lib/data/mock_data.dart`: ao fechar e abrir, elas voltam ao início.
-- A versão web publicada na pasta `docs/` é a 1.0.9. A 1.1.0 só trocou o
-  identificador do app no Android, então as telas são as mesmas.
 - `firebase_messaging`, `qr_flutter` e `permission_handler` estão no
   `pubspec.yaml`, mas não são importados em `lib/` nem em `tool/`. Antes de
   remover, é preciso testar num Android: o manifesto desses pacotes pode dar
@@ -198,8 +196,8 @@ Para publicar as regras do Firestore:
 firebase deploy --only firestore:rules
 ```
 
-Até a web 1.0.9 e o APK 1.1.0, o app gravava a lista de clínicas ao abrir.
-Com a escrita bloqueada, essas versões deixam de mostrar as clínicas. Por
+A partir da 1.1.1, o app só lê as clínicas. As versões anteriores gravavam a
+lista ao abrir e, com a escrita bloqueada, deixam de mostrar as clínicas. Por
 isso, publique primeiro o app novo (web e APK) e só depois as regras.
 
 ## 🔄 Mapa da conversão (HTML → Flutter)
