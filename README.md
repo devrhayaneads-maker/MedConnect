@@ -55,7 +55,8 @@ projeto 100% gratuito, foram resolvidas de outra forma:
 
 - As **consultas** ficam na memória do app, a partir dos dados de exemplo de
   `lib/data/mock_data.dart`: ao fechar e abrir, elas voltam ao início.
-- A versão web publicada na pasta `docs/` é a 1.0.9; o código está na 1.1.0.
+- A versão web publicada na pasta `docs/` é a 1.0.9. A 1.1.0 só trocou o
+  identificador do app no Android, então as telas são as mesmas.
 
 ## 📱 Baixar o app (QR Code)
 
