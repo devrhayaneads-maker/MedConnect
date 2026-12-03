@@ -2,20 +2,28 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../data/clinics_seed.dart';
 import '../models/clinic.dart';
 import '../repositories/clinics_repository.dart';
 
 /// Estado reativo da tela "Encontrar clínica" (busca por nome/especialidade),
-/// assinando a coleção `clinics` do Firestore em tempo real.
+/// assinando a coleção `clinics` do Firestore em tempo real. Enquanto a
+/// leitura não chega, ou se ela vier vazia ou falhar, a tela usa a lista
+/// local (`ClinicsSeed.clinics`).
 class ClinicsController extends ChangeNotifier {
   ClinicsController(this._repository) {
-    _repository.syncSeedData().then((_) => _listen());
+    _listen();
   }
 
   final ClinicsRepository _repository;
   StreamSubscription<List<Clinic>>? _subscription;
-  List<Clinic> _clinics = <Clinic>[];
+  List<Clinic> _clinics = _localClinics;
   String _query = '';
+
+  /// Lista local na mesma ordem em que o Firestore devolve a coleção
+  /// (por id), para os cards não mudarem de lugar quando a leitura chega.
+  static final List<Clinic> _localClinics = <Clinic>[...ClinicsSeed.clinics]
+    ..sort((a, b) => a.id.compareTo(b.id));
 
   /// Amostra exibida quando o campo de busca está vazio — o restante
   /// das clínicas cadastradas só aparece quando a paciente busca.
@@ -45,10 +53,15 @@ class ClinicsController extends ChangeNotifier {
   }
 
   void _listen() {
-    _subscription = _repository.watchClinics().listen((clinics) {
-      _clinics = clinics;
-      notifyListeners();
-    });
+    _subscription = _repository.watchClinics().listen(
+      (clinics) {
+        _clinics = clinics.isEmpty ? _localClinics : clinics;
+        notifyListeners();
+      },
+      // Se a leitura falhar, fica a lista que já está na tela.
+      onError: (Object error) =>
+          debugPrint('Falha ao ler as clínicas do Firestore: $error'),
+    );
   }
 
   @override

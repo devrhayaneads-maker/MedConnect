@@ -1,10 +1,9 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/foundation.dart';
-
 /// Uma clínica parceira exibida na tela "Encontrar clínica" — dados
-/// reais de Viçosa, MG (ver `lib/data/clinics_seed.dart`), carregados
-/// do Firestore.
-@immutable
+/// reais de Viçosa, MG (ver `lib/data/clinics_seed.dart`), lidos do
+/// Firestore ou da lista local.
+///
+/// Este arquivo não importa o Flutter nem o Firestore para que o script
+/// `tool/upload_clinics.dart` também consiga usar a lista.
 class Clinic {
   const Clinic({
     required this.id,
@@ -41,17 +40,13 @@ class Clinic {
         'specialties': specialties,
       };
 
-  factory Clinic.fromFirestore(
-    QueryDocumentSnapshot<Map<String, Object?>> doc,
-  ) {
-    final Map<String, Object?> data = doc.data();
-    return Clinic(
-      id: doc.id,
-      name: data['name'] as String? ?? '',
-      address: data['address'] as String? ?? '',
-      phone: data['phone'] as String? ?? '',
-      rating: (data['rating'] as num?)?.toDouble() ?? 0,
-      specialties: List<String>.from(data['specialties'] as List? ?? const []),
-    );
-  }
+  factory Clinic.fromFirestore(String id, Map<String, Object?> data) => Clinic(
+        id: id,
+        name: data['name'] as String? ?? '',
+        address: data['address'] as String? ?? '',
+        phone: data['phone'] as String? ?? '',
+        rating: (data['rating'] as num?)?.toDouble() ?? 0,
+        specialties:
+            List<String>.from(data['specialties'] as List? ?? const []),
+      );
 }
