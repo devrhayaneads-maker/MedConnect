@@ -22,12 +22,14 @@ service cloud.firestore {
     }
 
     // Clínicas: coleção pública (curada manualmente em
-    // lib/data/clinics_seed.dart). Leitura/escrita liberada para
-    // qualquer usuária autenticada porque o próprio app faz o seed
-    // inicial pelo client (sem servidor/script separado) — não há
-    // dado sensível aqui, é só a lista pública de clínicas.
+    // lib/data/clinics_seed.dart), que o app só lê. Como o login é
+    // anônimo, liberar a escrita deixaria qualquer pessoa mudar ou
+    // apagar a lista de todo mundo. A carga é feita pela dona do
+    // projeto com tool/upload_clinics.dart, que usa a conta do Google
+    // dela e não passa por estas regras.
     match /clinics/{clinicId} {
-      allow read, write: if request.auth != null;
+      allow read: if request.auth != null;
+      allow write: if false;
     }
   }
 }

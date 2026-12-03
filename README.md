@@ -51,12 +51,35 @@ projeto 100% gratuito, foram resolvidas de outra forma:
 - **Resposta automática da clínica**: simulada pelo próprio app (delay + auto-resposta), não por um servidor.
 - **Anexos de imagem/áudio**: guardados no armazenamento local do aparelho (`path_provider`), só a referência fica no Firestore.
 
+### Lista de clínicas
+
+O app só lê a coleção `clinics`: a escrita é bloqueada em `firestore.rules`.
+Se ela vier vazia ou a leitura falhar, o app usa a lista local de
+`lib/data/clinics_seed.dart`.
+
+Quando essa lista mudar, quem tem acesso ao projeto no Firebase envia a
+versão nova para o Firestore com o script `tool/upload_clinics.dart`:
+
+```bash
+dart run tool/upload_clinics.dart            # só mostra o que seria feito
+dart run tool/upload_clinics.dart --gravar   # grava a lista
+```
+
+Com `--gravar --apagar-extras`, ele também apaga da coleção o que não está
+na lista. Antes de rodar, coloque na variável de ambiente `FIRESTORE_TOKEN`
+o token que o comando `gcloud auth print-access-token` mostra (no
+PowerShell, `$env:FIRESTORE_TOKEN = "token"`). Sem o gcloud instalado, dá
+para rodar esse comando no navegador, em https://shell.cloud.google.com.
+
 ### Limitações conhecidas
 
 - As **consultas** ficam na memória do app, a partir dos dados de exemplo de
   `lib/data/mock_data.dart`: ao fechar e abrir, elas voltam ao início.
-- A versão web publicada na pasta `docs/` é a 1.0.9. A 1.1.0 só trocou o
-  identificador do app no Android, então as telas são as mesmas.
+- `firebase_messaging`, `qr_flutter` e `permission_handler` estão no
+  `pubspec.yaml`, mas não são importados em `lib/` nem em `tool/`. Antes de
+  remover, é preciso testar num Android: o manifesto desses pacotes pode dar
+  permissões ao app (o do `firebase_messaging` declara internet e
+  notificações, por exemplo).
 
 ## 📱 Baixar o app (QR Code)
 
@@ -130,9 +153,9 @@ Decisões de projeto:
 | `image_picker` | Foto de perfil e anexos de imagem no chat |
 | `path_provider` | Armazenamento local dos anexos |
 | `shared_preferences` | Nome e e-mail do perfil guardados no aparelho |
-| `package_info_plus`, `http`, `url_launcher` | Aviso de versão nova e link para o download |
+| `package_info_plus`, `http`, `url_launcher` | Aviso de versão nova e link para o download (o `http` também envia a lista de clínicas em `tool/upload_clinics.dart`) |
 | `qr` (dev) | Geração do QR Code de instalação |
-| `fake_cloud_firestore` (dev) | Testes de widget sem depender do Firebase real |
+| `fake_cloud_firestore` (dev) | Testes do app e das regras sem depender do Firebase real |
 
 ## 🚀 Como executar
 
@@ -152,7 +175,8 @@ flutterfire configure
 flutter run
 ```
 
-Para rodar os testes (o app abre, navega entre as abas e constrói sem erro):
+Para rodar os testes (o app abre, navega entre as abas e constrói sem erro,
+a lista de clínicas e a regra que só deixa ler essa coleção):
 
 ```bash
 flutter test
@@ -165,6 +189,16 @@ flutter build apk --release
 # copie build/app/outputs/flutter-apk/app-release.apk para public/medconnect.apk.bin
 firebase deploy --only hosting
 ```
+
+Para publicar as regras do Firestore:
+
+```bash
+firebase deploy --only firestore:rules
+```
+
+A partir da 1.1.1, o app só lê as clínicas. As versões anteriores gravavam a
+lista ao abrir e, com a escrita bloqueada, deixam de mostrar as clínicas. Por
+isso, publique primeiro o app novo (web e APK) e só depois as regras.
 
 ## 🔄 Mapa da conversão (HTML → Flutter)
 

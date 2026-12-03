@@ -2,8 +2,10 @@ import '../models/clinic.dart';
 
 /// Clínicas REAIS de Viçosa, MG — curadas manualmente via busca pública
 /// (nomes, endereços e telefones reais, ao contrário do restante dos
-/// dados de demonstração do app, que são fictícios). Usada para
-/// popular/sincronizar o Firestore (ver `ClinicsRepository.syncSeedData`).
+/// dados de demonstração do app, que são fictícios). É a lista que o app
+/// mostra quando a coleção `clinics` vem vazia ou a leitura falha (ver
+/// `ClinicsController`) e a que `tool/upload_clinics.dart` envia para o
+/// Firestore.
 /// As avaliações (`rating`) são ilustrativas — não vieram de nenhuma
 /// API de avaliações reais.
 abstract final class ClinicsSeed {
