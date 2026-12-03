@@ -156,6 +156,7 @@ Decisões de projeto:
 | `path_provider` | Armazenamento local dos anexos |
 | `shared_preferences` | Nome e e-mail do perfil guardados no aparelho |
 | `package_info_plus`, `http`, `url_launcher` | Aviso de versão nova e link para o download (o `http` também envia a lista de clínicas em `tool/upload_clinics.dart`) |
+| `flutter_localizations` | Calendário, relógio e botões do sistema em português |
 | `qr` (dev) | Geração do QR Code de instalação |
 | `fake_cloud_firestore` (dev) | Testes do app e das regras sem depender do Firebase real |
 

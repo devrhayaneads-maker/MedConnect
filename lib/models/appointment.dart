@@ -40,11 +40,13 @@ enum AppointmentFilter {
 
   final String label;
 
-  bool matches(Appointment appointment) => switch (this) {
+  /// [now] é a hora de agora; só os testes passam outra.
+  bool matches(Appointment appointment, {DateTime? now}) => switch (this) {
         AppointmentFilter.all => true,
         AppointmentFilter.upcoming =>
-          appointment.status == AppointmentStatus.confirmed ||
-              appointment.status == AppointmentStatus.pending,
+          (appointment.status == AppointmentStatus.confirmed ||
+                  appointment.status == AppointmentStatus.pending) &&
+              appointment.dateTime.isAfter(now ?? DateTime.now()),
         AppointmentFilter.done =>
           appointment.status == AppointmentStatus.done,
         AppointmentFilter.canceled =>

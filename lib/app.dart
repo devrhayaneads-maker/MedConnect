@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'controllers/app_scope.dart';
 import 'core/theme/app_theme.dart';
@@ -34,6 +35,10 @@ class MedConnectApp extends StatelessWidget {
         title: 'MedConnect',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
+        // calendário, relógio e botões do sistema em português
+        locale: const Locale('pt', 'BR'),
+        supportedLocales: const <Locale>[Locale('pt', 'BR')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
         builder: (context, child) =>
             PhoneFrame(child: child ?? const SizedBox.shrink()),
         home: const AppShell(),

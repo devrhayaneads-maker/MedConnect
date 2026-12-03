@@ -8,39 +8,60 @@ abstract final class MockData {
   static const String userName = 'Maria Silva';
   static const String userEmail = 'maria.silva@gmail.com';
 
-  static List<Appointment> appointments() => <Appointment>[
+  /// Próxima vez que essa data chega (o ano muda sozinho).
+  static DateTime _next(DateTime now, int month, int day, int hour, int minute) {
+    final DateTime date = DateTime(now.year, month, day, hour, minute);
+    return date.isAfter(now)
+        ? date
+        : DateTime(now.year + 1, month, day, hour, minute);
+  }
+
+  /// Última vez que essa data passou.
+  static DateTime _last(DateTime now, int month, int day, int hour, int minute) {
+    final DateTime date = DateTime(now.year, month, day, hour, minute);
+    return date.isAfter(now)
+        ? DateTime(now.year - 1, month, day, hour, minute)
+        : date;
+  }
+
+  /// As consultas do protótipo: o dia e o mês são os de lá (o mini-calendário
+  /// é uma imagem), e o ano acompanha o de hoje.
+  static List<Appointment> appointments({DateTime? now}) {
+    final DateTime today = now ?? DateTime.now();
+
+    return <Appointment>[
         Appointment(
-          id: 'rafael-2026-04-15-0930',
+          id: 'rafael-04-15-0930',
           doctorName: 'Dr. Rafael Mendes',
           specialty: 'Cardiologia',
           clinicName: 'Clínica São Lucas',
-          dateTime: DateTime(2026, 4, 15, 9, 30),
+          dateTime: _next(today, 4, 15, 9, 30),
           status: AppointmentStatus.confirmed,
           avatarColor: AppColors.avatarGreen,
           calendarAsset: 'assets/icons/calendario-15-abr.png',
         ),
         Appointment(
-          id: 'carlos-2026-04-22-1400',
+          id: 'carlos-04-22-1400',
           doctorName: 'Dr. Carlos Souza',
           specialty: 'Ortopedia',
           clinicName: 'Centro Médico Norte',
-          dateTime: DateTime(2026, 4, 22, 14, 0),
+          dateTime: _next(today, 4, 22, 14, 0),
           status: AppointmentStatus.pending,
           avatarColor: AppColors.avatarOrange,
           calendarAsset: 'assets/icons/calendario_22.png',
         ),
         Appointment(
-          id: 'ana-2026-03-28-1100',
+          id: 'ana-03-28-1100',
           doctorName: 'Dra. Ana Lima',
           specialty: 'Dermatologia',
           clinicName: 'Instituto Vida',
-          dateTime: DateTime(2026, 3, 28, 11, 0),
+          dateTime: _last(today, 3, 28, 11, 0),
           status: AppointmentStatus.done,
           avatarColor: AppColors.avatarPurple,
           calendarAsset: 'assets/icons/calendario_28.png',
         ),
       ];
-
+  }
 
   static List<Conversation> conversations() {
     final DateTime now = DateTime.now();
