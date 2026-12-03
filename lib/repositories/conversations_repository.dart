@@ -9,6 +9,9 @@ class ConversationsRepository {
   ConversationsRepository(this._uid, {FirebaseFirestore? firestore})
       : _firestore = firestore ?? FirebaseFirestore.instance;
 
+  /// Começo do id das mensagens de demonstração.
+  static const String seedPrefix = 'seed-';
+
   final String _uid;
   final FirebaseFirestore _firestore;
 
@@ -19,25 +22,22 @@ class ConversationsRepository {
       _conversationsRef.doc(conversationId).collection('messages');
 
   /// Metadados das conversas (sem as mensagens) — usado para saber
-  /// quais conversas existem e assinar as mensagens de cada uma.
+  /// quais conversas existem e assinar as mensagens de cada uma. Avisa
+  /// também quando a lista deixa de ser a do aparelho e passa a ser a do
+  /// servidor (`includeMetadataChanges`), mesmo que ela não mude.
   Stream<QuerySnapshot<Map<String, Object?>>> watchConversationDocs() =>
-      _conversationsRef.snapshots();
+      _conversationsRef.snapshots(includeMetadataChanges: true);
 
   Stream<QuerySnapshot<Map<String, Object?>>> watchMessages(
     String conversationId,
   ) =>
       _messagesRef(conversationId).orderBy('createdAt').snapshots();
 
-  /// Se a paciente ainda não tem nenhuma conversa (uid novo), popula
-  /// o Firestore com os mesmos dados de demonstração do protótipo
+  /// Popula o Firestore com os mesmos dados de demonstração do protótipo
   /// original (`MockData.conversations()`), para a experiência do app
-  /// continuar igual, agora persistida de verdade.
-  Future<void> seedDemoDataIfEmpty() async {
-    final QuerySnapshot<Map<String, Object?>> existing = await _conversationsRef
-        .limit(1)
-        .get(const GetOptions(source: Source.server));
-    if (existing.docs.isNotEmpty) return;
-
+  /// continuar igual, agora persistida de verdade. Só para quem ainda não
+  /// tem nenhuma conversa (uid novo, ver `ConversationsController`).
+  Future<void> seedDemoData() async {
     final WriteBatch batch = _firestore.batch();
     for (final Conversation conversation in MockData.conversations()) {
       final DocumentReference<Map<String, Object?>> conversationDoc =
@@ -53,7 +53,7 @@ class ConversationsRepository {
         // por engano, o `set` sobrescreve o mesmo documento em vez de
         // criar uma mensagem duplicada.
         final DocumentReference<Map<String, Object?>> messageDoc =
-            conversationDoc.collection('messages').doc('seed-$i');
+            conversationDoc.collection('messages').doc('$seedPrefix$i');
         batch.set(messageDoc, <String, Object?>{
           'senderType': message.sentByUser ? 'patient' : 'clinic',
           'type': message.type.name,
