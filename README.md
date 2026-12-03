@@ -30,7 +30,8 @@ Code.
 | **Consultas** | Filtros Todas / Futuras / Realizadas / Canceladas, badges de status e cancelamento com **confirmação + Desfazer** |
 | **Mensagens** | Chat em **tempo real** (Firestore) com **emojis**, **áudio** (gravar/tocar), **anexo de imagem**, **status de leitura** (✓ enviado / ✓✓ entregue / ✓✓ azul visto) e **notificação local** quando chega mensagem nova. Filtro Todas/Não lidas, busca por clínica, contador de não lidas |
 | **Clínicas** | Busca por nome ou especialidade entre **clínicas, hospitais, laboratórios, farmácias e consultórios reais de Viçosa, MG** (dados verdadeiros, curados manualmente), com agendamento real (especialidade, data e hora) |
-| **Perfil** | Menu completo; "Notificações" mostra um **badge com a contagem de não lidas** e abre as mensagens filtradas; "Sair" pede confirmação |
+| **Aviso de versão nova** | Ao abrir, o app confere o `version.json` publicado e oferece o download quando existe uma versão mais nova |
+| **Perfil** | Nome e e-mail editáveis, guardados no aparelho, e foto que vale até fechar o app; menu completo; "Notificações" mostra um **badge com a contagem de não lidas** e abre as mensagens filtradas; "Sair" pede confirmação |
 
 ## 🔥 Backend (Firebase)
 
@@ -38,7 +39,10 @@ O app usa Firebase no **plano gratuito (Spark)** — sem custo, sem cartão de c
 
 - **Authentication** (anônimo): identifica a usuária sem precisar de tela de login.
 - **Firestore**: conversas/mensagens do chat e a coleção pública de clínicas, sincronizados em tempo real.
-- **Cloud Messaging / `flutter_local_notifications`**: notificação local disparada pelo próprio app ao chegar uma mensagem nova.
+- **Hosting**: página de download do APK e o arquivo com a versão mais nova do app.
+
+A notificação de mensagem nova é local, disparada pelo próprio app com o
+`flutter_local_notifications` (não usa Cloud Messaging).
 
 Duas features do roadmap original dependeriam de **Cloud Functions** e
 **Firebase Storage**, que exigem o plano pago (Blaze) — para manter o
@@ -46,6 +50,12 @@ projeto 100% gratuito, foram resolvidas de outra forma:
 
 - **Resposta automática da clínica**: simulada pelo próprio app (delay + auto-resposta), não por um servidor.
 - **Anexos de imagem/áudio**: guardados no armazenamento local do aparelho (`path_provider`), só a referência fica no Firestore.
+
+### Limitações conhecidas
+
+- As **consultas** ficam na memória do app, a partir dos dados de exemplo de
+  `lib/data/mock_data.dart`: ao fechar e abrir, elas voltam ao início.
+- A versão web publicada na pasta `docs/` é a 1.0.9; o código está na 1.1.0.
 
 ## 📱 Baixar o app (QR Code)
 
@@ -83,7 +93,7 @@ lib/
 │   └── utils/                 # Formatação de datas pt-BR sem dependências
 ├── models/                    # Appointment, Clinic, Conversation/ChatMessage (imutáveis)
 ├── data/                      # Dados mock (consultas) e clínicas reais curadas (clinics_seed.dart)
-├── services/                  # AuthService, NotificationService, AttachmentStorage
+├── services/                  # AuthService, NotificationService, AttachmentStorage, UpdateService
 ├── repositories/              # Acesso ao Firestore (ConversationsRepository, ClinicsRepository)
 ├── controllers/               # Estado reativo (ChangeNotifier) + AppScope
 ├── screens/                   # Uma pasta por tela (home, consultas, mensagens, clínicas, perfil)
@@ -118,8 +128,9 @@ Decisões de projeto:
 | `record`, `just_audio` | Gravar e tocar mensagens de áudio |
 | `image_picker` | Foto de perfil e anexos de imagem no chat |
 | `path_provider` | Armazenamento local dos anexos |
-| `permission_handler` | Permissões de microfone/notificação |
-| `qr_flutter`, `qr` (dev) | Geração do QR Code de instalação |
+| `shared_preferences` | Nome e e-mail do perfil guardados no aparelho |
+| `package_info_plus`, `http`, `url_launcher` | Aviso de versão nova e link para o download |
+| `qr` (dev) | Geração do QR Code de instalação |
 | `fake_cloud_firestore` (dev) | Testes de widget sem depender do Firebase real |
 
 ## 🚀 Como executar
@@ -140,7 +151,7 @@ flutterfire configure
 flutter run
 ```
 
-Para rodar os testes:
+Para rodar os testes (o app abre, navega entre as abas e constrói sem erro):
 
 ```bash
 flutter test
